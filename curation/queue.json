@@ -6,6 +6,7 @@
     "linshenkx/prompt-optimizer",
     "tencent-hunyuan/hy-memory",
     "heydamir/unslop",
-    "pbakaus/impeccable"
+    "pbakaus/impeccable",
+    "tencent/workrally"
   ]
 }
