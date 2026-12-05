@@ -64,6 +64,26 @@ test("pickMarketTop：只保留市场面板要用的字段", () => {
   assert.equal(picked.d, "中文简介");
 });
 
+test("pickMarketTop：命中功能标签时输出 fc，并按固定顺序排列", () => {
+  const picked = pickMarketTop([entry("a/one", 80, { tags: ["效率提升", "MCP", "界面美化"] })], 1)[0];
+  assert.deepEqual(picked?.fc, ["mcp", "efficiency", "ui"]);
+});
+
+test("pickMarketTop：没有命中功能标签时不输出 fc", () => {
+  const picked = pickMarketTop([entry("a/one", 80, { tags: ["dsh-plugin", "deepseek"] })], 1)[0];
+  assert.ok(picked);
+  assert.equal("fc" in picked, false);
+});
+
+test("pickMarketTop：技能与主题不参与功能分类", () => {
+  const picked = pickMarketTop([
+    entry("a/skill", 80, { type: "skill", tags: ["mcp"] }),
+    entry("b/theme", 70, { type: "theme", tags: ["界面美化"] }),
+  ], 2);
+  assert.equal("fc" in picked[0]!, false);
+  assert.equal("fc" in picked[1]!, false);
+});
+
 test("pickMarketTop：带上首次收录时间，供客户端做最近收录与排序", () => {
   const picked = pickMarketTop([entry("a/one", 80, { firstSeenAt: "2026-11-20T08:00:00.000Z" })], 1)[0];
   assert.equal(picked?.a, "2026-11-20T08:00:00.000Z");

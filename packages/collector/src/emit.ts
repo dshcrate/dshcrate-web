@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import type { ArtifactIndex, CatalogMeta, LiteEntry, MarketEntry, MarketFile, PluginEntry } from "@dsh-crate/schema";
 import { INDEX_SHARD_COUNT, SCHEMA_VERSION, indexShardId, toLiteEntry } from "@dsh-crate/schema";
 import { DATA_DIR, WEB_PUBLIC_DATA_DIR } from "./config.ts";
+import { functionalCategoriesOf } from "./functional-categories.ts";
 
 /**
  * 产物生成。目标：首屏只拉「一小片」，全站 13k 条也不拖垮低端机。
@@ -227,6 +228,8 @@ export function writeIdMap(entries: PluginEntry[]): string {
 
 /** 把条目映射成市场面板展示用的短键名结构（与 lite 契约保持一致）。 */
 function toMarketEntry(e: PluginEntry): MarketEntry {
+  // 功能分类只作用于普通插件；技能与主题已有自己的类型分类。
+  const functional = e.type === "cordis-plugin" ? functionalCategoriesOf(e.tags) : [];
   return {
     i: e.id,
     n: e.name,
@@ -240,6 +243,7 @@ function toMarketEntry(e: PluginEntry): MarketEntry {
     a: e.firstSeenAt,
     ...(e.icon ? { ic: e.icon } : {}),
     ...(e.screenshots !== undefined && e.screenshots.length > 0 ? { sh: e.screenshots } : {}),
+    ...(functional.length > 0 ? { fc: functional } : {}),
   };
 }
 

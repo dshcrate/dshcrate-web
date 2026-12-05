@@ -12,6 +12,13 @@
 export type PluginType = "cordis-plugin" | "skill" | "theme" | "unknown";
 
 /**
+ * 功能分类。与 PluginType 是两个维度：类型回答「它是什么形态」，
+ * 功能分类回答「它解决什么问题」，一条插件可以命中多个。
+ * id 固定，展示文案由客户端本地化。
+ */
+export type FunctionalCategory = "mcp" | "ai" | "efficiency" | "memory" | "ui";
+
+/**
  * 条目所属生态。
  * dsh=加载进 DSH profile 的插件 / skill；
  * external=有独立安装命令、但不经 DSH 加载的工具（brew / curl / go install 等）。
@@ -124,6 +131,11 @@ export interface MarketEntry {
   /** 我方首次收录时间（ISO）；客户端用它做「最近收录」与收录时间排序 */ a: string;
   /** 图标（https）；仅精选数据有值时输出 */ ic?: string;
   /** 精选截图（https，最多 3 张）；仅精选数据有值时输出 */ sh?: string[];
+  /**
+   * 功能分类 id（多标签，按固定优先级排序）；仅 cordis-plugin 且命中时有值。
+   * 客户端用它做顶部筛选，卡片只取第一个展示。
+   */
+  fc?: FunctionalCategory[];
 }
 
 /** 市场切片文件（data/market-top.json 与全量的 data/dsh-crate.json 共用此结构）。 */
